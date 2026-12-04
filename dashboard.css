@@ -123,3 +123,8 @@ h4 { font-size: 22px !important; padding-top: 13px !important; }
   .st-key-filter-toolbar [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 14px; }
   .st-key-filter-toolbar [data-testid="stColumn"] { width: 100%; flex: 1 1 100%; }
 }
+
+/* Final: keep scope, recovery instructions and control labels readable on recordings. */
+[data-testid="stCaptionContainer"] p,
+[data-testid="stAlert"] p,
+[data-testid="stWidgetLabel"] p { font-size: 0.875rem !important; line-height: 1.5 !important; }

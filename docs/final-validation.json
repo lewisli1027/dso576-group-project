@@ -1,0 +1,70 @@
+{
+  "dataset_rows": 1000000,
+  "default_query_seconds_local": 7.939,
+  "default_headline": {
+    "listeners": 15819,
+    "artists": 108888,
+    "countable_listens": 998136,
+    "total_listens": 1000000,
+    "listener_artist_pairs": 221289,
+    "pair_return_rate": 0.35502442507309445,
+    "pct_artists_with_return": 0.4193850562045404,
+    "artists_with_momentum": 27182
+  },
+  "default_shortlist_min_listeners": 5,
+  "default_shortlist_rows": 6920,
+  "date_controls": "separate UTC start/end, inclusive, reversed error, explicit empty and reset",
+  "source_dates": [
+    "2005-02-13",
+    "2026-12-03"
+  ],
+  "calendar_browser_check": {
+    "url": "http://127.0.0.1:8506",
+    "tag": "local",
+    "anonymous_browser": true,
+    "baseline": [
+      "15,819",
+      "108,888",
+      "998,136",
+      "221,289",
+      "35.5%",
+      "41.9%",
+      "27,182",
+      "62",
+      "5",
+      "100.0%",
+      "10.40",
+      "34",
+      "-0.30"
+    ],
+    "calendar_day_click": true,
+    "recent_dates_button": true,
+    "keyboard_reversed_date_error": true,
+    "empty_listeners": true,
+    "reset_recovered": true,
+    "artist_chart": true,
+    "listener_chart": true,
+    "download_bytes": 1359494
+  },
+  "live_revision_verified": false,
+  "automated_tests": {
+    "passed": 47,
+    "suite": "python -m pytest -q tests",
+    "date": "2026-12-04",
+    "includes": [
+      "original M4/M5 regressions",
+      "SQL/pandas per-artist parity",
+      "raw Unix timestamp day boundary",
+      "secondary MBID credit",
+      "invalid/no-data/no-listener/reset AppTest cases",
+      "raw/derived hashes",
+      "default precomputed tables vs fresh query",
+      "stale calculation cache rejection"
+    ]
+  },
+  "data_source_checksum_verified": true,
+  "source_dump_rows": 20806693,
+  "sampling": "Algorithm R, seed 576; complete official dump",
+  "default_precomputed_load_seconds_local": 0.247,
+  "default_precomputed_integrity": "raw derived SHA-256, calculation fingerprint, all table SHA-256s; tables match fresh full query"
+}

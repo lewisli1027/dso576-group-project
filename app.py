@@ -1,6 +1,10 @@
 """Streamlit UI for BUILD_SPEC.md; all metrics come from the M4/M5 backends."""
 from pathlib import Path
 import hashlib
+import os
+import json
+from datetime import date
+import final_backend as fb
 import sys
 
 import pandas as pd
@@ -11,6 +15,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "member5-aggregations"))
 import aggregation_functions as m5
 import kpi_analysis as kpi
+
+ARCHIVE = os.environ.get("ATLAS_ARCHIVE") == "1"
 
 CAPPED = {"H-music", "iliekcomputers", "s_john_s"}
 
@@ -47,8 +53,10 @@ def load_data():
     return kpi.load_listens()
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=1)
 def selection_data(start, end, users):
+    if not ARCHIVE:
+        return fb.selection(start, end, users)
     listens = kpi.filter_period(load_data(), start, end, users)
     if listens.empty:
         return {"listens": listens}
@@ -72,8 +80,13 @@ def detail_data(listens, artist_id):
     return kpi.artist_detail(listens, artist_id)
 
 
+@st.cache_data(show_spinner=False)
+def expanded_scope():
+    return fb.users_and_dates()
+
+
 def listener_label(username):
-    return f"{username} · capped" if username in CAPPED else username
+    return f"{username} · capped" if ARCHIVE and username in CAPPED else username
 
 
 def artist_labels(artists):
@@ -155,7 +168,7 @@ def render_shortlist(data, shortlist, table_key):
     st.caption("Ranked by return rate, average active days, countable listens, then momentum. Select a row, then open Artist detail.")
     if shortlist.empty:
         st.info("No artists match these filters")
-        st.caption("Try lowering Min listens or Min avg active days, allowing more listeners, choosing Any MBID status, or removing excluded artists.")
+        st.caption("Try lowering Min listeners, Min listens or Min avg active days, allowing more listeners, choosing Any MBID status, or removing excluded artists.")
     else:
         columns = ["rank", "display_name", "countable_listens", "unique_listeners", "return_rate",
                    "avg_active_days", "distinct_tracks", "median_days_to_return", "return_momentum", "artist_id"]
@@ -167,13 +180,15 @@ def render_shortlist(data, shortlist, table_key):
             if rows:
                 st.session_state["selected_artist"] = shortlist.iloc[rows[0]]["artist_id"]
 
-        st.dataframe(table, hide_index=True, use_container_width=True, height=430,
+        st.dataframe(table, hide_index=True, width="stretch", height=430,
                      key=table_key, on_select=select_row, selection_mode="single-row",
                      column_config={
                          "display_name": st.column_config.TextColumn("Artist"),
                          "artist_id": st.column_config.TextColumn("Artist ID", help="Stable identity used for selections; names can overlap."),
                      })
-    st.caption(f"{len(shortlist)} of {len(data['artists'])} artists match the shortlist filters")
+    st.caption(f"{len(shortlist):,} of {len(data['artists']):,} artists match the shortlist filters")
+    if not shortlist.empty:
+        st.download_button("Download shortlist CSV", shortlist.to_csv(index=False).encode("utf-8"), file_name="discovery-atlas-shortlist.csv", mime="text/csv", help="Exports every matching artist, stable IDs and numeric metrics for editorial review.")
 
 
 def render_artist(data, shortlist):
@@ -188,9 +203,23 @@ def render_artist(data, shortlist):
         st.session_state["selected_artist"] = options[0]
     labels = artist_labels(shortlist)
     artist_id = st.selectbox("Artist", options, format_func=labels.get, key="selected_artist")
-    detail = detail_data(data["listens"], artist_id)
+    if ARCHIVE:
+        detail = detail_data(data["listens"], artist_id)
+    else:
+        detail, rows = fb.detail(data, artist_id)
+        events = m5.build_artist_listen_events(fb.mbid_rows(data["scope"], artist_id))
+        data = {**data, "engagement": m5.build_artist_engagement(events) if not events.empty else pd.DataFrame(),
+                "monthly": m5.build_artist_monthly_growth(events) if not events.empty else pd.DataFrame()}
+
     artist_metrics(detail.summary)
     st.caption(f"Artist ID: {artist_id} · First observed listen: {detail.summary['first_listen_utc']:%Y-%m-%d}")
+    history = data["listens"].loc[data["listens"]["artist_id"] == artist_id] if ARCHIVE else rows
+    history = history.loc[history["is_countable"]].copy()
+    history["month"] = history["listened_at_utc"].dt.tz_localize(None).dt.to_period("M").dt.to_timestamp()
+    observed = history.groupby("month", as_index=False).size().rename(columns={"size":"countable_listens"})
+    figure = px.bar(observed, x="month", y="countable_listens", title="Countable listening for this artist", labels={"month":"Month (UTC)","countable_listens":"Countable listens"})
+    st.plotly_chart(style_chart(figure), width="stretch", theme=None)
+    st.caption("M4 identity and countability, including name fallback. The MBID-only M5 evidence below uses a different denominator.")
     st.markdown("#### 30-day return and depth")
     st.caption("MBID-matched listens · all logged listens. These figures use each row's own MBID and exclude name-only identity matches.")
     st.caption("30-day return includes any later logged play within 30 days of the first observed play, even on the same day. It differs from M4's return rate, which requires distinct UTC days. Depth shares use distinct days and recording MBIDs; name-only tracks are not counted in M5 track depth.")
@@ -214,19 +243,17 @@ def render_artist(data, shortlist):
         if not monthly.empty:
             figure = px.bar(monthly, x="month", y="total_listens", hover_data=["unique_listeners"],
                             title="Monthly listening for this artist", labels={"month": "Month (UTC)", "total_listens": "All logged listens"})
-            st.plotly_chart(style_chart(figure), use_container_width=True, theme=None)
-            st.caption("MBID-matched listens · all logged listens. Listeners: " +
-                       ", ".join(detail.listeners["username"].map(listener_label)) +
-                       ". Separate observation windows; this is listener evidence, not a market trend.")
+            st.plotly_chart(style_chart(figure), width="stretch", theme=None)
+            st.caption(f"MBID-matched logged listens · {len(detail.listeners):,} selected listeners have countable artist evidence; listener-level details are in the table below. This is not a market trend.")
     st.markdown("#### Listeners driving this artist")
     listener_columns = ["username", "countable_listens", "active_days", "days_to_return", "return_momentum"]
     st.dataframe(display_table(detail.listeners[listener_columns], listeners=True,
                               decimals={"days_to_return": 1, "return_momentum": 2}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     st.markdown("#### Tracks")
     st.dataframe(display_table(detail.tracks, dates=("first_listen_utc", "last_listen_utc")).rename(
         columns={"first_listen_utc": "first_observed_listen", "last_listen_utc": "last_observed_listen"}),
-        hide_index=True, use_container_width=True)
+        hide_index=True, width="stretch")
 
 
 def render_listeners(data):
@@ -238,57 +265,101 @@ def render_listeners(data):
                           percentages=("repeat_listen_pct",), decimals={"listens_per_active_day": 2},
                           dates=("first_listen", "last_listen"))
     table = table.rename(columns={"first_listen": "first_observed_listen", "last_listen": "last_observed_listen"})
-    st.dataframe(table, hide_index=True, use_container_width=True)
+    st.dataframe(table, hide_index=True, width="stretch")
     users = data["listeners"]["username"].tolist()
     user = st.selectbox("Daily activity listener", [None] + users,
                         format_func=lambda value: "All selected listeners" if value is None else listener_label(value))
-    for username in users if user is None else [user]:
-        daily = data["daily"].loc[data["daily"]["username"] == username]
-        figure = px.line(daily, x="date", y=["total_listens", "unique_artists"], markers=True,
-                         title=listener_label(username), labels={"date": "Date (UTC)", "value": "Count", "variable": "Metric"})
-        st.plotly_chart(style_chart(figure), use_container_width=True, theme=None)
+    for username in ([None] if user is None else [user]):
+        daily = data["daily"].groupby("date", as_index=False)[["total_listens", "unique_artists"]].sum() if username is None else data["daily"].loc[data["daily"]["username"] == username]
+        if username is None:
+            # Unique artists are not additive across listeners. Show total listens only.
+            daily = daily.drop(columns="unique_artists")
+        figure = px.line(daily, x="date", y=[c for c in ["total_listens", "unique_artists"] if c in daily], markers=True,
+                         title="All selected listeners" if username is None else listener_label(username), labels={"date": "Date (UTC)", "value": "Count", "variable": "Metric"})
+        st.plotly_chart(style_chart(figure), width="stretch", theme=None)
         st.caption("All logged listens · each chart uses this listener's own dates. Only observed days are plotted; lines connect observations.")
     coverage = px.bar(data["coverage"], x="month", y="active_listeners", title="Sampled listeners active per month",
                       labels={"month": "Month (UTC)", "active_listeners": "Sampled listeners"})
     coverage.update_yaxes(dtick=1)
-    st.plotly_chart(style_chart(coverage), use_container_width=True, theme=None)
+    st.plotly_chart(style_chart(coverage), width="stretch", theme=None)
     st.caption("Observation coverage across the sample, not audience growth or a market trend.")
 
 
 def main():
     st.set_page_config(page_title="Emerging Artist Discovery", page_icon="🎵", layout="wide", initial_sidebar_state="expanded")
     st.markdown(f"<style>{(ROOT / 'dashboard.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
-    listens = load_data()
-    first = listens["listened_at_utc"].min().date()
-    last = listens["listened_at_utc"].max().date()
-    all_users = sorted(listens["username"].unique())
+    if ARCHIVE:
+        listens = load_data()
+        first = listens["listened_at_utc"].min().date()
+        last = listens["listened_at_utc"].max().date()
+        all_users = sorted(listens["username"].unique())
+        row_count = len(listens)
+    else:
+        all_users, first, last = expanded_scope()
+        manifest = json.loads((ROOT / "data/manifest.json").read_text())
+        row_count = manifest["rows"]
     with st.sidebar:
         st.markdown('''<div class="atlas-brand"><span class="atlas-mark">✳</span>
             <span class="atlas-wordmark">DISCOVERY<br>ATLAS</span></div>
             <div class="atlas-edition">LISTENBRAINZ · DSO 576</div>
             <div class="atlas-nav-label">EXPLORE THE SAMPLE</div>''', unsafe_allow_html=True)
-        st.markdown(f'''<div class="atlas-footer"><strong>A smaller sample. A closer listen.</strong><br>
+        st.markdown(f'''<div class="atlas-footer"><strong>Evidence across listeners.</strong><br>
             {first:%Y}–{last:%Y} · Historical listening records<br>Repeat engagement, not popularity.</div>''', unsafe_allow_html=True)
     st.markdown('''<div class="research-masthead"><span>RESEARCH DASHBOARD / LISTENING BEHAVIOR</span>
-        <span>DSO 576 &nbsp; / &nbsp; PHASE 3</span></div>''', unsafe_allow_html=True)
+        <span>DSO 576 &nbsp; / &nbsp; FINAL PROJECT</span></div>''', unsafe_allow_html=True)
     st.markdown(f'''<div class="atlas-hero"><div><div class="eyebrow">EMERGING ARTISTS · REPEAT ENGAGEMENT</div>
         <h1>Emerging Artist <em>Discovery.</em></h1>
         <p class="hero-description">Discover artists through repeat engagement, active listening days, and return momentum.</p></div>
         <div class="atlas-coverage"><strong>{first:%Y} — {last:%Y}</strong><small>DATA COVERAGE · UTC</small></div></div>''', unsafe_allow_html=True)
-    st.info("Small sample: 5 listeners observed in different periods. Results describe these listeners, not artist popularity. Capped histories are truncated.")
+    st.info(f"{row_count:,} real listening events · {len(all_users):,} listeners · {first} to {last} (UTC). A bounded historical extract, not a representative measure of artist popularity.")
+    st.caption("For playlist editors: find repeat engagement supported by multiple listeners, inspect the artist evidence, and compare observation coverage before shortlisting.")
+    def reset_scope():
+        st.session_state["start_date"] = first
+        st.session_state["end_date"] = last
+        st.session_state["all_listeners"] = True
+        st.session_state["listener_choices"] = []
+    def recent_days(days):
+        st.session_state["start_date"] = max(first, last - pd.Timedelta(days=days-1))
+        st.session_state["end_date"] = last
+    buttons = st.columns([1.6,1,1,2.5])
+    with buttons[0]: st.button("Reset dates and listeners", on_click=reset_scope)
+    with buttons[1]: st.button("Last 30 observed days", on_click=recent_days, args=(30,))
+    with buttons[2]: st.button("Last 90 observed days", on_click=recent_days, args=(90,))
+    with st.expander("Data coverage and source"):
+        st.write(f"Observed dates: {first} through {last}. Dates refer to plays, not the dump publication date. Historical imports create uneven coverage; an empty day is a valid result.")
+        if not ARCHIVE:
+            st.link_button("Official ListenBrainz source (CC0)", manifest["source_url"])
+            st.caption(manifest["selection"])
+            st.caption(f"Submitted artist MBIDs are present on {manifest['own_artist_mbid_rows']/manifest['rows']:.1%} of events. Name fallback retains other artists in M4; M5 analyses cover only own-MBID-matched events.")
+            if "top5_listener_share" in manifest:
+                st.caption(f"Volume concentration: largest listener {manifest['largest_listener_share']:.1%}; top five {manifest['top5_listener_share']:.1%}. Historical imports and uneven activity affect interpretation.")
+            counts = pd.DataFrame(manifest["daily_counts"])
+            counts["month"] = pd.to_datetime(counts["day"], utc=True).dt.strftime("%Y-%m")
+            st.bar_chart(counts.groupby("month")["listens"].sum(), y_label="Logged listens")
     with st.container(border=True, key="filter-toolbar"):
-        period_col, listener_col = st.columns([1.1, 2.4], gap="large")
+        period_col, listener_col = st.columns([1.5, 2], gap="large")
         with period_col:
-            dates = st.date_input("Date range (UTC)", value=(first, last), min_value=first, max_value=last, format="YYYY-MM-DD")
+            left, right = st.columns(2)
+            with left:
+                start = st.date_input("Start date (UTC)", value=first, min_value=date(1970,1,1), max_value=date(2100,12,31), format="YYYY-MM-DD", key="start_date")
+            with right:
+                end = st.date_input("End date (UTC)", value=last, min_value=date(1970,1,1), max_value=date(2100,12,31), format="YYYY-MM-DD", key="end_date")
+            dates = (start, end)
         with listener_col:
-            users = st.multiselect("Listeners", all_users, default=all_users, format_func=listener_label)
-        st.caption("Dates and listeners apply to every tab.")
+            if ARCHIVE:
+                users = st.multiselect("Listeners", all_users, default=all_users, format_func=listener_label)
+            else:
+                all_selected = st.checkbox("All listeners", value=True, key="all_listeners")
+                users = all_users if all_selected else st.multiselect("Listeners", all_users, key="listener_choices", placeholder="Search for one or more listeners")
+                st.caption(f"{len(users):,} listeners selected")
+        st.caption("Dates and listeners apply to every tab. Choose a calendar date, or finish typing and click outside the date field to apply.")
     shortlist_panel = st.expander("Shortlist filters", expanded=False)
     with shortlist_panel:
         st.caption("Apply to ranked artists and the artist picker only.")
         controls = st.columns(4)
         with controls[0]:
             min_listens = st.number_input("Min listens", min_value=1, value=1, step=1)
+            min_audience = st.number_input("Min listeners", min_value=1, max_value=len(all_users), value=1 if ARCHIVE else 5, step=1, key="minimum_audience", help="Require evidence from multiple sampled listeners. This is not a market popularity threshold.")
         with controls[1]:
             min_days = st.number_input("Min avg active days", min_value=1.0, value=1.0, step=0.5)
         with controls[2]:
@@ -298,16 +369,21 @@ def main():
             mbid_status = st.selectbox("MBID status", ["any", "mbid", "no_mbid"],
                                        format_func={"any": "Any", "mbid": "Has MBID", "no_mbid": "No MBID"}.get)
     tabs = st.tabs(["Shortlist", "Artist detail", "Listeners"])
-    if len(dates) != 2:
+    if any(d is None for d in dates):
         for tab in tabs:
             tab.info("Select a start and end date")
             tab.caption("Choose both UTC dates in the date-range control to show the selected listening history.")
         return
-    data = selection_data(dates[0], dates[1], tuple(sorted(users)))
-    if data["listens"].empty:
+    if dates[0] > dates[1]:
+        st.error("Start date must be on or before end date. Correct either date or use Reset dates and listeners.")
+        return
+    st.caption(f"Applied selection: {dates[0]} through {dates[1]} inclusive (UTC) · {len(users):,} listeners")
+    with st.spinner("Querying listening evidence…"):
+        data = selection_data(dates[0], dates[1], tuple(sorted(users)) if ARCHIVE or len(users) != len(all_users) else None)
+    if data.get("empty", False) or (ARCHIVE and data["listens"].empty):
         for tab in tabs:
             tab.info("No listens in this period")
-            tab.caption("Select at least one listener and broaden the UTC date range. This sample has observations in 2019 and 2024–2026, with gaps between listener windows.")
+            tab.caption(f"Select at least one listener and broaden the UTC date range. Available dataset dates: {first} to {last}. Use Reset dates and listeners to recover.")
         return
     artists = data["artists"]
     labels = artist_labels(artists)
@@ -318,7 +394,12 @@ def main():
         min_listens=int(min_listens), min_avg_active_days=float(min_days),
         max_listeners=int(max_listeners) if limit else None, mbid_status=mbid_status,
         exclude_artist_ids=tuple(excluded)))
-    fingerprint = repr((dates, users, min_listens, min_days, limit, max_listeners, mbid_status, excluded))
+    shortlist = shortlist.loc[shortlist["unique_listeners"] >= min_audience].reset_index(drop=True)
+    if min_audience > len(users):
+        st.warning(f"Min listeners ({min_audience}) exceeds your selected cohort ({len(users)}). Lower Min listeners or select more listeners; no artist can satisfy this combination.")
+        def relax_audience(): st.session_state["minimum_audience"] = max(1, min(5,len(users)))
+        st.button("Use a threshold for this listener selection", on_click=relax_audience)
+    fingerprint = repr((dates, users, min_audience, min_listens, min_days, limit, max_listeners, mbid_status, excluded))
     table_key = "shortlist_" + hashlib.sha256(fingerprint.encode()).hexdigest()[:12]
     with tabs[0]:
         render_shortlist(data, shortlist, table_key)
@@ -333,7 +414,7 @@ def main():
         - **Countable listens:** suspected double-scrobbles are excluded by M4. M5 charts show all logged listens.
         - **Identity:** stable MBID or a normalized-name fallback. Missing MBIDs do not remove artists from the shortlist.
         - **First observed listen** describes this extract, not a listener's true first play.
-        - **Capped:** H-music, iliekcomputers, and s_john_s reached the 500-listen extraction cap.
+        - **Scope:** the expanded archive has no 500-listen per-user cap. The original five-listener CSV is retained only for regression checks. Both archives are bounded observations, not complete user histories.
         """)
 
 

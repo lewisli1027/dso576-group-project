@@ -1,0 +1,25 @@
+{
+  "dates": [
+    "2005-02-13",
+    "2026-12-03"
+  ],
+  "calculation_sha256": "937496161773cdd0b6ba962a72d8c5db0a3bd24e440bd7ad30386caab3fd6dc0",
+  "analysis_sha256": "51c09abeec983b6f00311aee4f5feca126455afcabdc714ffc65037e6cc9bbf3",
+  "headline": {
+    "listeners": 15819,
+    "artists": 108888,
+    "countable_listens": 998136,
+    "total_listens": 1000000,
+    "listener_artist_pairs": 221289,
+    "pair_return_rate": 0.35502442507309445,
+    "pct_artists_with_return": 0.4193850562045404,
+    "artists_with_momentum": 27182
+  },
+  "files": {
+    "artists": "c9450f94fe1ee2805237dd575f5d9d6786b896a32501d67b93f9e5e2bf641452",
+    "pairs": "260146cbe12e211e2705799625bf9fba707bae30e3bffda4c819690bc0d35b6b",
+    "listeners": "c4ad21358b82ea0663ddfa53b7b9bf8e58de946ba6b6cb5c360f231c576eeadc",
+    "daily": "ef6b3bc89d3fa943824a7bf4bac49a18e6c9b7f74b4fa5f5f113e4dc54390a88",
+    "coverage": "642f82007a79b57d0232c7f49d1206037eb468cc29997536b01e3b978a3be015"
+  }
+}

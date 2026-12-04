@@ -1,3 +1,5 @@
+> Historical Phase 3 reference. The final app uses the expanded data and controls in [README.md](README.md) and [docs/FINAL_SPEC.md](docs/FINAL_SPEC.md). The final video script awaits user approval of the revised app.
+
 # Discovery Atlas: 4–5 minute demo recording script
 
 Record the real app while making these selections. Read at a conversational

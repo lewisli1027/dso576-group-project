@@ -1,0 +1,12 @@
+# Phase 3 feedback action list
+
+Only the checked deduction and the written instructor comment in the supplied screenshot are feedback findings. Unchecked rubric choices (website failure, no video, synthetic-only data, etc.) are not treated as findings. No additional peer feedback was supplied.
+
+| Feedback, in its original order | Priority | Response / verification | Owner |
+| --- | --- | --- | --- |
+| “Why you only looked into 5 listeners? Part of the goal … large data.” | Required | Replace the default five-listener extract with a reproducible reservoir sample of up to one million genuine events from the complete official CC0 dump. Publish acquisition, full-dump checksum, source row count, listener count, sample concentration and selection policy. Original CSV is preserved only for regression. Verify data/manifest.json, scripts/build_expanded_data.py, scripts/prepare_analysis.py, Data coverage and source, and tests/test_final_backend.py. | Lewis: final integration; existing cleaning/KPI contributions remain credited separately. |
+| “When I select some user inputs it didn't work as intended. For example the calendar part does not work.” | Required | Separate start and end date controls; inclusive UTC filtering; reversed dates give an error; empty selections clear stale results; coverage explains absent days; reset and recent-date buttons give explicit recovery. Test the actual calendar UI plus AppTest and independent raw timestamp counts. Exact original click sequence was not supplied, so no claim is made about reproducing that particular session. | Lewis |
+| Final workflow must add a skill or agent, with PORTS and accepted/corrected advice | Required final-deliverable requirement | skills/dashboard-audit/SKILL.md, docs/skill-use.md and executable regression tests. This is an actually used skill, not a claim of independent-agent review. | Lewis with AI-assisted implementation |
+| A verifiable contribution for each teammate | Required final-deliverable requirement | docs/contributions.md links existing artifacts/commits. Only factual contributions from the supplied review are used; confidential ratings and interpersonal comments are not published. | Each named teammate's existing contribution; Lewis assembles evidence. |
+
+User review gate: demonstrate the changed app first; do not create a new demo script until the user approves the changes. The final video URL and response-letter.pdf are completed after that review, not represented as already submitted.

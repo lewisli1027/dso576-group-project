@@ -2,6 +2,12 @@
 from pathlib import Path
 from datetime import date
 
+import pytest
+
+@pytest.fixture(autouse=True)
+def use_archive(monkeypatch):
+    monkeypatch.setenv("ATLAS_ARCHIVE", "1")
+
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
@@ -47,7 +53,8 @@ def test_empty_listener_selection_is_handled_in_every_tab():
 
 def test_period_without_observations_is_handled_in_every_tab():
     at = app()
-    widget(at.date_input, "Date range (UTC)").set_value((date(2021, 1, 1), date(2021, 1, 31))).run()
+    widget(at.date_input, "Start date (UTC)").set_value(date(2021, 1, 1))
+    widget(at.date_input, "End date (UTC)").set_value(date(2021, 1, 31)).run()
     assert not at.exception
     assert len([info for info in at.info if info.value == "No listens in this period"]) == 3
     assert not at.dataframe
