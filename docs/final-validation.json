@@ -46,9 +46,9 @@
     "listener_chart": true,
     "download_bytes": 1359494
   },
-  "live_revision_verified": false,
+  "live_revision_verified": true,
   "automated_tests": {
-    "passed": 47,
+    "passed": 48,
     "suite": "python -m pytest -q tests",
     "date": "2026-12-04",
     "includes": [
@@ -59,12 +59,50 @@
       "invalid/no-data/no-listener/reset AppTest cases",
       "raw/derived hashes",
       "default precomputed tables vs fresh query",
-      "stale calculation cache rejection"
-    ]
+      "stale calculation cache rejection",
+      "single-listener incompatible threshold and explicit recovery"
+    ],
+    "local_execution": "47-test full suite plus passing new single-listener test; final full-suite CI follows this record update"
   },
   "data_source_checksum_verified": true,
   "source_dump_rows": 20806693,
   "sampling": "Algorithm R, seed 576; complete official dump",
   "default_precomputed_load_seconds_local": 0.247,
-  "default_precomputed_integrity": "raw derived SHA-256, calculation fingerprint, all table SHA-256s; tables match fresh full query"
+  "default_precomputed_integrity": "raw derived SHA-256, calculation fingerprint, all table SHA-256s; tables match fresh full query",
+  "live_verified_code_commit": "84a33b4bb6e43f5dcf3b5adf2053561714e70980",
+  "live_browser_check": {
+    "url": "https://dso576-group-project-a638hnfcszabvqo6mgvwfs.streamlit.app/",
+    "tag": "live",
+    "anonymous_browser": true,
+    "baseline": [
+      "15,819",
+      "108,888",
+      "998,136",
+      "221,289",
+      "35.5%",
+      "41.9%",
+      "27,182",
+      "62",
+      "5",
+      "100.0%",
+      "10.40",
+      "34",
+      "-0.30"
+    ],
+    "calendar_day_click": true,
+    "recent_dates_button": true,
+    "keyboard_reversed_date_error": true,
+    "empty_listeners": true,
+    "reset_recovered": true,
+    "artist_chart": true,
+    "listener_chart": true,
+    "download_bytes": 1359494
+  },
+  "live_verified_utc": "2026-12-04T19:56:44Z",
+  "live_note": "Public app was asleep from inactivity; anonymous wake succeeded, then new cohort and interactions passed. Outer wrapper /_stcore/health returned HTML and is not claimed as an app health check.",
+  "ci_before_record_update": {
+    "passed": 47,
+    "conclusion": "success",
+    "run": "https://github.com/lewisli1027/dso576-group-project/actions/runs/47412571174"
+  }
 }

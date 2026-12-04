@@ -57,3 +57,18 @@ def test_same_day_and_inclusive_end_update_every_view():
     expected=raw.loc[day==int(pd.Timestamp('2026-12-02',tz='UTC').timestamp())//86400]
     assert int(at.tabs[2].dataframe[0].value.total_listens.sum())==len(expected)
     assert at.tabs[0].metric[0].value==f'{expected.username.nunique():,}'
+
+def test_single_listener_threshold_explains_and_recovers():
+    at=app()
+    field(at.checkbox,'All listeners').uncheck().run()
+    import pandas as pd
+    username=pd.read_parquet('data/default/listeners.parquet').iloc[10].username
+    field(at.multiselect,'Listeners').set_value([username]).run()
+    assert not at.exception
+    assert at.tabs[0].metric[0].value=='1'
+    assert any('exceeds your selected cohort (1)' in x.value for x in at.warning)
+    assert any('No artists match these filters' in x.value for x in at.info)
+    field(at.button,'Use a threshold for this listener selection').click().run()
+    assert not at.exception and field(at.number_input,'Min listeners').value==1
+    assert len(at.tabs[0].dataframe[0].value)>0
+    assert not at.warning

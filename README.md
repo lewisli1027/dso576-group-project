@@ -36,7 +36,7 @@ uv run streamlit run app.py
 uv run pytest -q tests
 ```
 
-Alternatively, create a Python 3.12 virtual environment, install `requirements.txt`, and run `python -m streamlit run app.py`. No API key, database service or secrets are needed. Source paths are project-relative. CI runs the regression suite on pushes and PRs.
+Alternatively, create a Python 3.12 virtual environment, install `requirements.txt`, and run `python -m streamlit run app.py`. No API key, database service or secrets are needed. Source paths are project-relative. CI runs the regression suite on pushes and PRs. The revised live app was verified anonymously on December 4: calendar selection, keyboard year changes, recent dates, invalid/empty/reset recovery, both chart tabs and CSV export. Exact checks and tested source revision are in docs/final-validation.json.
 
 Rebuild the exact sample and analysis (downloads/streams the full official dump; not required to run the app):
 
