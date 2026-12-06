@@ -1,0 +1,84 @@
+{
+  "url": "https://discovery-atlas-dso576-final.streamlit.app/",
+  "tag": "final",
+  "anonymous_browser": true,
+  "baseline": [
+    "15,819",
+    "108,888",
+    "998,136",
+    "221,289",
+    "35.5%",
+    "41.9%",
+    "27,182",
+    "62",
+    "5",
+    "100.0%",
+    "10.40",
+    "34",
+    "-0.30"
+  ],
+  "extras": {
+    "shortlist_counts": [
+      6920,
+      4481
+    ],
+    "artist_metrics": [
+      "55",
+      "5",
+      "100.0%",
+      "9.40",
+      "31",
+      "-0.27",
+      "0.0%",
+      "100.0%",
+      "100.0%"
+    ],
+    "matched_m5_listeners": 1,
+    "coverage_axis": {
+      "dtick": 5000,
+      "ticks": 4
+    },
+    "calendar_metrics": [
+      "1,233",
+      "97,446",
+      "945,734",
+      "183,118",
+      "42.8%",
+      "46.8%",
+      "27,165"
+    ],
+    "recent_metrics": [
+      "15,791",
+      "25,157",
+      "64,933",
+      "46,546",
+      "3.2%",
+      "4.7%",
+      "295"
+    ]
+  },
+  "calendar_day_click": true,
+  "recent_dates_button": true,
+  "keyboard_reversed_date_error": true,
+  "empty_listeners": true,
+  "reset_recovered": true,
+  "artist_chart": true,
+  "listener_chart": true,
+  "download_bytes": 925425,
+  "tested_application_commit": "c54cfc9744eec3b29484329b5fdcbeaeca56ab9d",
+  "verified_utc": "2026-12-06T19:14:06Z",
+  "automated_tests": {
+    "passed": 48,
+    "local_full_suite_seconds": 80.38,
+    "post_chart_ui_tests": 15,
+    "post_caption_regression_tests": 9,
+    "post_fixes_full_ci": "https://github.com/lewisli1027/dso576-group-project/actions/runs/47687110446",
+    "ci_conclusion": "success"
+  },
+  "form_runtime": "Python 3.12",
+  "old_deployment_preserved": "https://dso576-group-project-a638hnfcszabvqo6mgvwfs.streamlit.app/",
+  "csv_rows": 4481,
+  "csv_artist_ids_match_full_selection": true,
+  "deployment_owner_workspace": "lewisli1027",
+  "entrypoint": "dashboard-phase3/app.py"
+}

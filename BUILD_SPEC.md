@@ -1,3 +1,5 @@
+> Historical Phase 2/3 specification. For the final live app, use [docs/FINAL_SPEC.md](docs/FINAL_SPEC.md); the original CSV remains a regression fixture, not the default data.
+
 # BUILD_SPEC — Emerging Artist Discovery Dashboard
 ## 1. Vision & Use Cases
 - **User:** a music editorial curator (streaming-playlist editor or label A&R) looking for lesser-known artists to feature.
