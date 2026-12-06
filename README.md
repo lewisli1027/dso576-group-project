@@ -2,10 +2,10 @@
 
 **User and decision:** playlist editors and A&R curators deciding which artists deserve a closer look using observed repeat engagement rather than raw play totals. Require evidence from several sampled listeners, inspect the artist's depth/returns, and export a shortlist for editorial review. The data does not establish market popularity or prove that an artist is commercially emerging.
 
-- **Live app:** https://dso576-group-project-a638hnfcszabvqo6mgvwfs.streamlit.app/
-- **Repository:** https://github.com/lewisli1027/dso576-group-project
+- **Live app:** https://discovery-atlas-dso576-final.streamlit.app/
+- **Repository / active app branch:** https://github.com/lewisli1027/dso576-group-project/tree/dashboard-phase3
 - **Deployed branch:** `dashboard-phase3`; entry `app.py`; Python `3.12`.
-- **Final demo:** pending user approval of this revised app, then a new 5–8 minute recording. The earlier Phase 3 video does not demonstrate this revision.
+- **Final demo:** [new five-speaker recording script](FINAL_DEMO_SCRIPT.md) and [Word guide](docs/FINAL_DEMO_SCRIPT.docx), with English narration and Chinese actions; target about 7.5 minutes. Actual final recording/upload and viewable video link are still pending. The earlier Phase 3 video does not demonstrate this revision.
 - **Showcase preference:** Decide later; all-member consent has not been confirmed.
 
 ## What changed for the final
@@ -36,7 +36,7 @@ uv run streamlit run app.py
 uv run pytest -q tests
 ```
 
-Alternatively, create a Python 3.12 virtual environment, install `requirements.txt`, and run `python -m streamlit run app.py`. No API key, database service or secrets are needed. Source paths are project-relative. CI runs the regression suite on pushes and PRs. The revised live app was verified anonymously on December 4: calendar selection, keyboard year changes, recent dates, invalid/empty/reset recovery, both chart tabs and CSV export. Exact checks and tested source revision are in docs/final-validation.json.
+Alternatively, create a Python 3.12 virtual environment, install `requirements.txt`, and run `python -m streamlit run app.py`. No API key, database service or secrets are needed. Source paths are project-relative. CI runs the regression suite on pushes and PRs. The expanded app's December 4 verification covered: calendar selection, keyboard year changes, recent dates, invalid/empty/reset recovery, both chart tabs and CSV export. The [December 6 review](docs/review-2026-12-06.md) records the current live checks and tested revision; docs/final-validation.json retains the December 4 evidence.
 
 Rebuild the exact sample and analysis (downloads/streams the full official dump; not required to run the app):
 
@@ -59,6 +59,8 @@ Sampling omits real plays and can understate active days, distinct tracks and re
 
 ## Deployment and final handoff
 
+The old deployment remains reachable at https://dso576-group-project-a638hnfcszabvqo6mgvwfs.streamlit.app/ but is disconnected from the current owner workspace and did not load later fixes. Use the new live link above for recording and final handoff. A fresh deployment was created in the lewisli1027 workspace on December 6, with public access verified anonymously.
+
 Streamlit Community Cloud: repository above; branch `dashboard-phase3`; main file `app.py`; Python `3.12`; no secrets. The root `uv.lock` is authoritative. The app must remain public and available through finals week; the instructor also needs access to the source repository. Source visibility remains a team decision against course requirements; it has not been changed automatically.
 
-The December 4 assignment requires one `response-letter.pdf` on **Brightspace Hand In Work**, including the GitHub, live-app and viewable final-video links, all feedback responses, PORTS instructions/use/advice, and one verifiable contribution per teammate. The response letter and new video script are finalized after the user's app review; neither is claimed submitted here.
+The December 4 assignment requires one `response-letter.pdf` on **Brightspace Hand In Work**, including the GitHub, live-app and viewable final-video links, all feedback responses, PORTS instructions/use/advice, and one verifiable contribution per teammate. The final recording script is ready after the December 6 live review. The video URL and response letter must use the actual final recording; neither is claimed submitted here.

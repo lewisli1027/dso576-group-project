@@ -31,3 +31,9 @@ The first acquisition candidate used the first million archive events. Measureme
 - Type-only differences between SQL and pandas index storage were separated from numeric correctness checks; values still use exact keys and tight tolerances.
 
 The instructor's original calendar click sequence is unavailable. We therefore claim verified behavior for documented selections, not that the exact grading session was replayed. Live verification is only marked passed after checking the deployed app.
+
+## December 6 follow-up
+
+The same skill was used again for the requested live review. Actual browser rendering exposed a legacy dtick=1 coverage axis that produced 1,001 overlapping tick labels after cohort expansion. The axis now uses a small number of automatic integer ticks for large cohorts, while retaining unit steps for small cohorts. We also checked Mission of Burma's own-MBID rows independently: M4 has five resolved-identity listeners, while M5 matches one listener with 17 logged events and no subsequent play within 30 days of that listener's first observed play. The M5 denominator is now displayed. These are presentation clarifications, not altered KPI formulas.
+
+A native keyboard search was used to exercise the actual artist combobox reliably; automation attempts that only clicked or programmatically filled its input did not always open the option list. The final recording instructions say to search and select the named artist. The new live deployment and complete recording workflow passed; exact inputs/results are in review-2026-12-06.md.
