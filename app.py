@@ -280,7 +280,11 @@ def render_listeners(data):
         st.caption("All logged listens · each chart uses this listener's own dates. Only observed days are plotted; lines connect observations.")
     coverage = px.bar(data["coverage"], x="month", y="active_listeners", title="Sampled listeners active per month",
                       labels={"month": "Month (UTC)", "active_listeners": "Sampled listeners"})
-    coverage.update_yaxes(dtick=1)
+    # Keep small cohorts on integer steps without crowding large-cohort axes.
+    if data["coverage"]["active_listeners"].max() <= 10:
+        coverage.update_yaxes(dtick=1, rangemode="tozero")
+    else:
+        coverage.update_yaxes(nticks=6, tickformat=",d", rangemode="tozero")
     st.plotly_chart(style_chart(coverage), width="stretch", theme=None)
     st.caption("Observation coverage across the sample, not audience growth or a market trend.")
 
