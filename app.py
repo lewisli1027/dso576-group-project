@@ -232,6 +232,8 @@ def render_artist(data, shortlist):
         if match.empty:
             st.info("n/a — no MBID-matched listens in this selection")
         else:
+            matched_listeners = int(match.iloc[0]["unique_listeners"])
+            st.caption(f"M5 return/depth denominator: {matched_listeners:,} sampled listener{'s' if matched_listeners != 1 else ''} with this reported artist MBID. This can differ from M4's resolved-identity audience.")
             for col, (label, field) in zip(st.columns(3), [
                 ("Return within 30 days", "return_rate_pct"),
                 ("Listeners on 3+ days", "share_3plus_days_pct"),
